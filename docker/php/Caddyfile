@@ -1,0 +1,11 @@
+{
+    auto_https off
+    admin off
+    http_port 8000
+}
+
+:8000 {
+    root * /app/public
+    encode zstd gzip
+    php_server
+}

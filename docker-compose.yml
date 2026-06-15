@@ -1,0 +1,45 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: ${COMPOSE_PROJECT_NAME:-laravel}_app
+    working_dir: /app
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      SERVER_NAME: ":8000"
+    volumes:
+      - ./:/app
+    depends_on:
+      - db
+      - cache
+    networks:
+      - laravel
+
+  db:
+    image: postgres:18.4-alpine3.23
+    container_name: ${COMPOSE_PROJECT_NAME:-laravel}_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-laravel}
+      POSTGRES_USER: ${DB_USERNAME:-laravel}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - laravel
+
+  cache:
+    image: valkey/valkey:9.1-alpine3.23
+    container_name: ${COMPOSE_PROJECT_NAME:-laravel}_cache
+    restart: unless-stopped
+    networks:
+      - laravel
+
+volumes:
+  pgdata:
+
+networks:
+  laravel:
+    driver: bridge
